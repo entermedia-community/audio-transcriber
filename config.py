@@ -14,14 +14,6 @@ _HOME_ENV = Path.home() / ".env"
 if _HOME_ENV.exists():
     load_dotenv(dotenv_path=_HOME_ENV)
 
-
-def _auto_device() -> str:
-    try:
-        import torch
-        return "cuda" if torch.cuda.is_available() else "cpu"
-    except ImportError:
-        return "cpu"
-
 class Settings(BaseSettings):
    # This reads straight from the system environment we just injected above
     model_config = SettingsConfigDict(extra="ignore")
@@ -32,7 +24,7 @@ class Settings(BaseSettings):
 
     # ── Whisper ────────────────────────────────────────────────────────────
     whisper_model: str = os.getenv("WHISPER_MODEL", "large-v3")
-    device: str = _auto_device()
+    device: str = "cuda" if torch.cuda.is_available() else "cpu"
     device_index: int = 0  
     compute_type: str = ""  
 
