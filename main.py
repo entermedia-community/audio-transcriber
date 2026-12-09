@@ -92,7 +92,7 @@ class HealthResponse(BaseModel):
 def home():
   return f"<h1>Welcome to eMedia Transcription API!</h1>"
 
-@app.get("/health", response_model=HealthResponse, tags=["Meta"])
+@app.get("/health", response_model=HealthResponse)
 def health():
     """Check API and model status."""
     loaded = _transcriber is not None
@@ -179,7 +179,7 @@ async def transcribe(
     )
 
 
-@app.post("/warm-up", tags=["Meta"])
+@app.post("/warm-up")
 def warm_up():
     """Pre-load the model into memory so the first transcription is fast."""
     get_transcriber()
