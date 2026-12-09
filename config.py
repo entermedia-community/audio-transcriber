@@ -18,15 +18,14 @@ if _HOME_ENV.exists():
 
 
 def _auto_device() -> str:
+    device = "cpu"
     with warnings.catch_warnings():
         warnings.simplefilter("error", UserWarning)
         try:
             if torch.cuda.is_available():
                 device = torch.device("cuda")
-            else:
-                device = torch.device("cpu")
         except Exception:
-            device = "cpu"
+            pass
     return str(device)
 
 class Settings(BaseSettings):
