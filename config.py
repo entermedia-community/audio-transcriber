@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from dotenv import load_dotenv
+import torch
 
 # Define the absolute target to your shared file explicitly
 _HOME_ENV = Path.home() / ".env"
