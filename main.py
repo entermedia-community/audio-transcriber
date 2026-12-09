@@ -17,7 +17,6 @@ from pydantic import BaseModel
 
 from transcriber import Transcriber, TranscriptionResult
 from config import Settings
-import torch
 
 # ─────────────────────────────────────────────
 # App setup
@@ -92,14 +91,14 @@ class HealthResponse(BaseModel):
 def home():
   return f"<h1>Welcome to eMedia Transcription API!</h1>"
 
-@app.get("/health", response_model=HealthResponse)
+@app.get("/health", response_model=HealthResponse, tags=["Meta"])
 def health():
     """Check API and model status."""
     loaded = _transcriber is not None
     return HealthResponse(
         status="ok",
         model_loaded=loaded,
-        device="cuda" if torch.cuda.is_available() else "cpu",
+        device=settings.device,
         compute_type=settings.compute_type,
     )
 
@@ -179,8 +178,8 @@ async def transcribe(
     )
 
 
-@app.post("/warm-up")
+@app.post("/warm-up", tags=["Meta"])
 def warm_up():
     """Pre-load the model into memory so the first transcription is fast."""
     get_transcriber()
-    return {"status": "models loaded", "device": "cuda" if torch.cuda.is_available() else "cpu"}
+    return {"status": "models loaded", "device": settings.device}

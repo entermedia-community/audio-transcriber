@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from dotenv import load_dotenv
-import torch
 
 # Define the absolute target to your shared file explicitly
 _HOME_ENV = Path.home() / ".env"
@@ -14,6 +13,16 @@ _HOME_ENV = Path.home() / ".env"
 # Force Python to read it instantly and merge it with os.environ system-wide
 if _HOME_ENV.exists():
     load_dotenv(dotenv_path=_HOME_ENV)
+
+
+def _auto_device() -> str:
+    try:
+        import torch
+        assert torch.cuda.is_available(), "CUDA is unavailable! Check GPU/container setup."
+        device = torch.device("cuda")
+    except Exception:
+        device = "cpu"
+    return str(device)
 
 class Settings(BaseSettings):
    # This reads straight from the system environment we just injected above
@@ -25,7 +34,7 @@ class Settings(BaseSettings):
 
     # ── Whisper ────────────────────────────────────────────────────────────
     whisper_model: str = os.getenv("WHISPER_MODEL", "large-v3")
-    device: str = "cuda" if torch.cuda.is_available() else "cpu"
+    device: str = _auto_device()
     device_index: int = 0  
     compute_type: str = ""  
 
