@@ -17,6 +17,8 @@ from pydantic import BaseModel
 
 from transcriber import Transcriber, TranscriptionResult
 from config import Settings
+import warnings
+import torch
 
 # ─────────────────────────────────────────────
 # App setup
