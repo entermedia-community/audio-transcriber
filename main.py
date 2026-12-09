@@ -17,8 +17,6 @@ from pydantic import BaseModel
 
 from transcriber import Transcriber, TranscriptionResult
 from config import Settings
-import warnings
-import torch
 
 # ─────────────────────────────────────────────
 # App setup
@@ -85,16 +83,7 @@ class HealthResponse(BaseModel):
     device: str
     compute_type: str
 
-def _auto_device() -> str:
-    device = "cpu"
-    with warnings.catch_warnings():
-        warnings.simplefilter("error", UserWarning)
-        try:
-            if torch.cuda.is_available():
-                device = torch.device("cuda")
-        except Exception:
-            pass
-    return str(device)
+
 # ─────────────────────────────────────────────
 # Routes
 # ─────────────────────────────────────────────
@@ -109,7 +98,7 @@ def health():
     return HealthResponse(
         status="ok",
         model_loaded=loaded,
-        device=_auto_device(),
+        device=settings.device,
         compute_type=settings.compute_type,
     )
 
@@ -193,4 +182,4 @@ async def transcribe(
 def warm_up():
     """Pre-load the model into memory so the first transcription is fast."""
     get_transcriber()
-    return {"status": "models loaded", "device": _auto_device()}
+    return {"status": "models loaded", "device": settings.device}

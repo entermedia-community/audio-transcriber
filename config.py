@@ -18,15 +18,17 @@ if _HOME_ENV.exists():
 
 
 def _auto_device() -> str:
-    device = "cpu"
     with warnings.catch_warnings():
-        warnings.simplefilter("error", UserWarning)
+        warnings.simplefilter("error")
         try:
             if torch.cuda.is_available():
-                device = torch.device("cuda")
+                # Force actual CUDA initialization and kernel execution
+                x = torch.zeros(1, device="cuda")
+                _ = (x + 1).item()
+                return "cuda"
         except Exception:
             pass
-    return str(device)
+    return "cpu"
 
 class Settings(BaseSettings):
    # This reads straight from the system environment we just injected above
