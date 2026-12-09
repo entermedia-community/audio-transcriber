@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from dotenv import load_dotenv
+import warnings
+import torch
 
 # Define the absolute target to your shared file explicitly
 _HOME_ENV = Path.home() / ".env"
@@ -16,12 +18,15 @@ if _HOME_ENV.exists():
 
 
 def _auto_device() -> str:
-    try:
-        import torch
-        assert torch.cuda.is_available(), "CUDA is unavailable! Check GPU/container setup."
-        device = torch.device("cuda")
-    except Exception:
-        device = "cpu"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        try:
+            if torch.cuda.is_available():
+                device = torch.device("cuda")
+            else:
+                device = torch.device("cpu")
+        except Exception:
+            device = "cpu"
     return str(device)
 
 class Settings(BaseSettings):
